@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Craft Play – بازی کارتی</title>
+    <style>
+        /* ===== RESET & BASE ===== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', 'Tahoma', system-ui, sans-serif;
+            user-select: none;
+        }
+        body {
+            min-height: 100vh;
+            background: radial-gradient(circle at 20% 30%, #1a3a2a, #0d1f15);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 16px;
+        }
+        /* ===== GAME CONTAINER ===== */
+        .game {
+            max-width: 820px;
+            width: 100%;
+            background: #2d1e12;
+            background-image: repeating-linear-gradient(45deg, #3d2a1a 0px, #3d2a1a 3px, #2d1e12 3px, #2d1e12 8px);
+            border-radius: 48px 48px 24px 24px;
+            padding: 24px 22px 30px;
+            box-shadow: 0 30px 40px rgba(0,0,0,0.8), inset 0 0 0 2px #b88a4b;
+            border: 1px solid #eac784;
+            transition: all 0.2s;
+        }
+        /* ===== HEADER (منابع + آمار) ===== */
+        .header {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            background: #1f140c;
+            padding: 12px 20px;
+            border-radius: 100px;
+            border: 1px solid #b88a4b;
+            margin-bottom: 22px;
+            color: #f5e6b0;
+            font-weight: bold;
+            font-size: 1rem;
+            gap: 8px 12px;
+            box-shadow: inset 0 3px 8px rgba(0,0,0,0.6);
+        }
+        .header span {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            background: #2f1f12;
+            padding: 4px 14px;
+            border-radius: 40px;
+            border: 1px solid #8a6b3a;
+        }
+        .header .title {
+            font-size: 1.3rem;
+            background: transparent;
+            border: none;
+            color: #f7e9b0;
+            text-shadow: 0 0 12px #b88a4b;
+            letter-spacing: 1px;
+        }
+        /* ===== کارت‌ها ===== */
+        .card-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+            gap: 16px;
+            margin: 18px 0 22px;
+        }
+        .card {
+            background: #faf0d7;
+            background-image: radial-gradient(circle at 20% 30%, #fff6e0, #f0dfbe);
+            border-radius: 28px 12px 28px 12px;
+            padding: 12px 6px 10px;
+            text-align: center;
+            box-shadow: 0 8px 0 #6b4f2b, 0 6px 12px rgba(0,0,0,0.5);
+            border: 2px solid #b88a4b;
+            transition: all 0.12s ease;
+            cursor: pointer;
+            position: relative;
+            transform: translateY(0);
+        }
+        .card:active {
+            transform: translateY(4px);
+            box-shadow: 0 4px 0 #6b4f2b;
+        }
+        .card.selected {
+            border: 3px solid #ffd966;
+            box-shadow: 0 0 20px #ffd966, 0 8px 0 #6b4f2b;
+            transform: scale(1.02);
+        }
+        .card .emoji {
+            font-size: 3.6rem;
+            display: block;
+            line-height: 1.2;
+            filter: drop-shadow(0 4px 4px rgba(0,0,0,0.2));
+        }
+        .card .cname {
+            font-weight: 800;
+            color: #2d1e12;
+            font-size: 1rem;
+            margin: 4px 0 2px;
+        }
+        .card .level-badge {
+            background: #7a5d3b;
+            color: #f5e6b0;
+            border-radius: 30px;
+            padding: 0 12px;
+            display: inline-block;
+            font-size: 0.7rem;
+            font-weight: bold;
+        }
+        .card .stats {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: #3d2a1a;
+            margin-top: 6px;
+        }
+        .card .stats span {
+            background: #dac29c;
+            padding: 2px 8px;
+            border-radius: 30px;
+        }
+        .card .monster-tag {
+            position: absolute;
+            top: -6px;
+            left: -6px;
+            background: #b22222;
+            color: white;
+            font-size: 0.6rem;
+            padding: 2px 10px;
+            border-radius: 30px;
+            font-weight: bold;
+            border: 1px solid gold;
+            box-shadow: 0 0 10px #b22222;
+        }
+        /* ===== دکمه‌ها ===== */
+        .controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            justify-content: center;
+            margin: 14px 0 18px;
+        }
+        .btn {
+            background: #b88a4b;
+            color: #1e2b1a;
+            border: none;
+            padding: 14px 24px;
+            border-radius: 60px;
+            font-weight: 800;
+            font-size: 0.95rem;
+            box-shadow: 0 6px 0 #6b4f2b, inset 0 1px 0 #f5d89a;
+            transition: 0.06s linear;
+            cursor: pointer;
+            flex: 1 1 auto;
+            min-width: 100px;
+            border: 1px solid #eac784;
+            letter-spacing: 0.3px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+        .btn:active {
+            transform: translateY(6px);
+            box-shadow: 0 1px 0 #6b4f2b;
+        }
+        .btn:disabled {
+            opacity: 0.5;
+            transform: translateY(6px);
+            box-shadow: 0 1px 0 #6b4f2b;
+            pointer-events: none;
+        }
+        .btn-danger {
+            background: #9e3a2a;
+            color: #f5e6b0;
+            box-shadow: 0 6px 0 #5f2218;
+            border-color: #c25a4a;
+        }
+        .btn-special {
+            background: #4b6b3a;
+            color: #f5e6b0;
+            box-shadow: 0 6px 0 #2a4020;
+            border-color: #7a9a5a;
+        }
+        /* ===== لاگ نبرد ===== */
+        .log {
+            background: #1a110b;
+            color: #e0d6b0;
+            padding: 14px 20px;
+            border-radius: 40px;
+            margin: 10px 0 8px;
+            min-height: 70px;
+            border: 1px solid #b88a4b;
+            font-size: 0.95rem;
+            line-height: 1.6;
+            box-shadow: inset 0 4px 12px rgba(0,0,0,0.7);
+            overflow-y: auto;
+            max-height: 120px;
+        }
+        .log .highlight {
+            color: #ffd966;
+            font-weight: bold;
+        }
+        .footer {
+            text-align: center;
+            color: #b88a4b;
+            font-size: 0.75rem;
+            margin-top: 14px;
+            opacity: 0.8;
+            letter-spacing: 1px;
+        }
+        /* ===== Responsive ===== */
+        @media (max-width: 550px) {
+            .game { padding: 16px 12px; }
+            .card-grid { grid-template-columns: repeat(2, 1fr); gap: 12px; }
+            .card .emoji { font-size: 2.8rem; }
+            .btn { padding: 12px 14px; font-size: 0.85rem; min-width: 70px; }
+            .header { font-size: 0.8rem; padding: 8px 12px; }
+            .header .title { font-size: 1rem; }
+        }
+        @media (max-width: 400px) {
+            .card-grid { grid-template-columns: 1fr 1fr; gap: 8px; }
+            .card .stats { font-size: 0.7rem; gap: 6px; }
+        }
+        /* ===== اسکرول بار سفارشی ===== */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #2d1e12; border-radius: 20px; }
+        ::-webkit-scrollbar-thumb { background: #b88a4b; border-radius: 20px; }
+    </style>
+</head>
+<body>
+<div class="game" id="app">
+    <!-- Header -->
+    <div class="header">
+        <span class="title">⚡ Craft Play</span>
+        <span>🪙 <span id="coinsDisplay">100</span></span>
+        <span>⭐ <span id="nectarDisplay">50</span></span>
+        <span>🏆 <span id="winsDisplay">0</span></span>
+        <span>📦 <span id="deckCount">4</span></span>
+    </div>
+
+    <!-- Card Grid -->
+    <div class="card-grid" id="cardGrid"></div>
+
+    <!-- Controls -->
+    <div class="controls">
+        <button class="btn" id="battleBtn">⚔️ نبرد</button>
+        <button class="btn" id="upgradeBtn">⬆️ ارتقا (قدرت+5)</button>
+        <button class="btn btn-special" id="evolveBtn">🌀 تکامل (هم‌سطح)</button>
+        <button class="btn btn-danger" id="resetBtn">🔄 ریست کامل</button>
+    </div>
+
+    <!-- Log -->
+    <div class="log" id="log">💬 به Craft Play خوش آمدی! یک کارت انتخاب کن و نبرد را شروع کن.</div>
+    <div class="footer">🎯 تمام قوانین فروت‌کرفت · نسخه جامع · ذخیره خودکار</div>
+</div>
+
+<script>
+    // ============================================================
+    //  CRAFT PLAY  –  کاملترین نسخه (شبیه‌سازی فروت‌کرفت)
+    //  قابلیت‌ها: 30 کارت میوه‌ای، ارتقا، تکامل، هیولا، نبرد، ذخیره
+    // ============================================================
+
+    // ---------- دیتابیس میوه‌ها (30 نوع) ----------
+    const FRUIT_DB = [
+        { name: 'سیب', emoji: '🍎', base: 12 },
+        { name: 'موز', emoji: '🍌', base: 14 },
+        { name: 'پرتقال', emoji: '🍊', base: 16 },
+        { name: 'هندوانه', emoji: '🍉', base: 22 },
+        { name: 'کیوی', emoji: '🥝', base: 10 },
+        { name: 'انگور', emoji: '🍇', base: 20 },
+        { name: 'توت‌فرنگی', emoji: '🍓', base: 13 },
+        { name: 'آناناس', emoji: '🍍', base: 19 },
+        { name: 'هلو', emoji: '🍑', base: 15 },
+        { name: 'گیلاس', emoji: '🍒', base: 11 },
+        { name: 'لیمو', emoji: '🍋', base: 9 },
+        { name: 'آووکادو', emoji: '🥑', base: 18 },
+        { name: 'انار', emoji: '🍅', base: 21 },  // (گوجه‌فرنگی ولی انارگونه)
+        { name: 'خرما', emoji: '🌴', base: 17 },
+        { name: 'بلوبری', emoji: '🫐', base: 8 },
+        { name: 'طالبی', emoji: '🍈', base: 20 },
+        { name: 'نارگیل', emoji: '🥥', base: 24 },
+        { name: 'لیموشیرین', emoji: '🍊', base: 13 }, // با ایموجی پرتقال
+        { name: 'گریپ‌فروت', emoji: '🍊', base: 18 },
+        { name: 'پاپایا', emoji: '🥝', base: 16 },
+        { name: 'انبه', emoji: '🥭', base: 20 },
+        { name: 'زیتون', emoji: '🫒', base: 7 },
+        { name: 'خرمالو', emoji: '🍊', base: 14 },
+        { name: 'به', emoji: '🍐', base: 12 },
+        { name: 'ازگیل', emoji: '🍐', base: 10 },
+        { name: 'تمشک', emoji: '🍓', base: 9 },
+        { name: 'توت', emoji: '🍇', base: 8 },
+        { name: 'شلیل', emoji: '🍑', base: 15 },
+        { name: 'لیموترش', emoji: '🍋', base: 8 },
+        { name: 'نارنگی', emoji: '🍊', base: 16 }
+    ];
+
+    // ---------- دیتابیس هیولاها (5 نوع) ----------
+    const MONSTER_DB = [
+        { name: 'پرتقولا', emoji: '👾', base: 30 },
+        { name: 'شیطان', emoji: '👿', base: 35 },
+        { name: 'زامبی', emoji: '🧟', base: 28 },
+        { name: 'قاتل', emoji: '🔪', base: 40 },
+        { name: 'مومیایی', emoji: '🧻', base: 32 }
+    ];
+
+    // ---------- حالت بازی (State) ----------
+    let state = {
+        cards: [],          // آرایه کارت‌های بازیکن
+        selectedIndex: null,
+        coins: 100,
+        nectar: 50,
+        wins: 0,
+        battleLock: false
+    };
+
+    // ---------- ذخیره و بارگذاری ----------
+    function saveGame() {
+        try {
+            const data = {
+                cards: state.cards,
+                coins: state.coins,
+                nectar: state.nectar,
+                wins: state.wins
+            };
+            localStorage.setItem('craftplay_save', JSON.stringify(data));
+        } catch(e) {}
+    }
+
+    function loadGame() {
+        try {
+            const raw = localStorage.getItem('craftplay_save');
+            if (!raw) return false;
+            const data = JSON.parse(raw);
+            if (data.cards && data.cards.length > 0) {
+                state.cards = data.cards;
+                state.coins = data.coins ?? 100;
+                state.nectar = data.nectar ?? 50;
+                state.wins = data.wins ?? 0;
+                return true;
+            }
+        } catch(e) {}
+        return false;
+    }
+
+    // ---------- توابع کمکی ----------
+    function randomFruit() {
+        return FRUIT_DB[Math.floor(Math.random() * FRUIT_DB.length)];
+    }
+
+    function randomMonster() {
+        return MONSTER_DB[Math.floor(Math.random() * MONSTER_DB.length)];
+    }
+
+    // ایجاد کارت جدید (میوه یا هیولا با شانس 15%)
+    function createCard(forceMonster = false) {
+        let isMonster = forceMonster || (Math.random() < 0.15);
+        let base;
+        if (isMonster) {
+            base = randomMonster();
+        } else {
+            base = randomFruit();
+        }
+        return {
+            name: base.name,
+            emoji: base.emoji,
+            power: base.base,
+            level: 1,
+            rest: Math.floor(base.base / 4) + 2,
+            isMonster: isMonster,
+            basePower: base.base,   // برای محاسبات ارتقا
+            evolveLevel: 1          // برای تکامل
+        };
+    }
+
+    // تولید دست اولیه (4 کارت)
+    function generateStartingHand() {
+        const hand = [];
+        for (let i = 0; i < 4; i++) {
+            hand.push(createCard(i === 0 ? true : false)); // حداقل یک هیولا
+        }
+        return hand;
+    }
+
+    // ---------- رندرینگ کارت‌ها ----------
+    function renderCards() {
+        const grid = document.getElementById('cardGrid');
+        grid.innerHTML = '';
+        state.cards.forEach((card, index) => {
+            const div = document.createElement('div');
+            div.className = 'card' + (state.selectedIndex === index ? ' selected' : '');
+            if (card.isMonster) {
+                div.innerHTML += `<span class="monster-tag">👹 هیولا</span>`;
+            }
+            div.innerHTML += `
+                <span class="emoji">${card.emoji}</span>
+                <div class="cname">${card.name}</div>
+                <div class="level-badge">سطح ${card.level}</div>
+                <div class="stats">
+                    <span>💪 ${card.power}</span>
+                    <span>⏳ ${card.rest}s</span>
+                </div>
+            `;
+            div.addEventListener('click', () => {
+                if (state.battleLock) {
+                    setLog('⏳ صبر کن تا نبرد تمام شود!');
+                    return;
+                }
+                state.selectedIndex = (state.selectedIndex === index) ? null : index;
+                renderCards();
+                if (state.selectedIndex !== null) {
+                    setLog(`✅ کارت ${state.cards[state.selectedIndex].name} انتخاب شد.`);
+                } else {
+                    setLog('🔁 انتخاب لغو شد.');
+                }
+            });
+            grid.appendChild(div);
+        });
+        document.getElementById('deckCount').innerText = state.cards.length;
+        updateResources();
+        saveGame();
+    }
+
+    // ---------- به‌روزرسانی منابع ----------
+    function updateResources() {
+        document.getElementById('coinsDisplay').innerText = state.coins;
+        document.getElementById('nectarDisplay').innerText = state.nectar;
+        document.getElementById('winsDisplay').innerText = state.wins;
+    }
+
+    function setLog(msg) {
+        document.getElementById('log').innerHTML = msg;
+    }
+
+    // ---------- سیستم ارتقا (Enhance) ----------
+    function upgradeCard() {
+        if (state.battleLock) { setLog('⏳ صبر کن تا نبرد تمام شود!'); return; }
+        if (state.selectedIndex === null) { setLog('⚠️ ابتدا یک کارت را انتخاب کن!'); return; }
+        if (state.nectar < 15) { setLog('❌ نکتار کافی نیست! نیاز به ۱۵ ⭐'); return; }
+
+        const card = state.cards[state.selectedIndex];
+        state.nectar -= 15;
+        card.power += 5;
+        card.level += 1;
+        card.rest = Math.round(card.rest * 1.1);
+        // محدودیت حداکثر استراحت 30
+        if (card.rest > 30) card.rest = 30;
+
+        setLog(`⬆️ ${card.name} ارتقا یافت! قدرت: ${card.power} | سطح: ${card.level} | استراحت: ${card.rest}s`);
+        renderCards();
+    }
+
+    // ---------- سیستم تکامل (Evolve) – ترکیب دو کارت هم‌سطح ----------
+    function evolveCards() {
+        if (state.battleLock) { setLog('⏳ صبر کن تا نبرد تمام شود!'); return; }
+        if (state.selectedIndex === null) { setLog('⚠️ ابتدا یک کارت را انتخاب کن!'); return; }
+
+        const mainIdx = state.selectedIndex;
+        const mainCard = state.cards[mainIdx];
+        // پیدا کردن کارت هم‌سطح دیگر (غیر از خودش)
+        const pairIdx = state.cards.findIndex((c, i) => i !== mainIdx && c.level === mainCard.level && c.isMonster === mainCard.isMonster);
+        if (pairIdx === -1) {
+            setLog('❌ کارت هم‌سطح (غیر هیولا/هیولا) برای تکامل یافت نشد!');
+            return;
+        }
+
+        // هزینه تکامل: 25 نکتار
+        if (state.nectar < 25) { setLog('❌ نکتار کافی نیست! نیاز به ۲۵ ⭐'); return; }
+
+        // حذف کارت دوم و ارتقا کارت اصلی
+        state.nectar -= 25;
+        const removed = state.cards.splice(pairIdx, 1)[0];
+        // افزایش سطح و قدرت کارت اصلی
+        mainCard.level += 1;
+        mainCard.power += Math.floor(mainCard.basePower * 0.4) + 6;
+        mainCard.rest = Math.round(mainCard.rest * 1.15);
+        if (mainCard.rest > 35) mainCard.rest = 35;
+
+        // اگر کارت اصلی هیولا بود، ارتقای ویژه
+        if (mainCard.isMonster) {
+            mainCard.power += 8;
+            setLog(`🌀 تکامل هیولا! ${mainCard.name} به سطح ${mainCard.level} رسید و قدرت ${mainCard.power} شد.`);
+        } else {
+            setLog(`🌀 تکامل موفق! ${mainCard.name} به سطح ${mainCard.level} رسید. قدرت: ${mainCard.power}`);
+        }
+
+        // اگر اندیس انتخاب شده حذف شده بود، تنظیم مجدد
+        if (state.selectedIndex === pairIdx) state.selectedIndex = null;
+        else if (state.selectedIndex > pairIdx) state.selectedIndex -= 1;
+
+        renderCards();
+    }
+
+    // ---------- سیستم نبرد (Battle) ----------
+    function battle() {
+        if (state.battleLock) return;
+        if (state.selectedIndex === null) { setLog('⚠️ لطفاً یک کارت را انتخاب کن!'); return; }
+        if (state.cards.length === 0) { setLog('⚠️ هیچ کارتی برای نبرد نداری!'); return; }
+
+        const playerCard = state.cards[state.selectedIndex];
+        // حریف تصادفی از دیتابیس (میوه یا هیولا)
+        const isMonsterEnemy = Math.random() < 0.3;
+        let enemyBase;
+        if (isMonsterEnemy) {
+            enemyBase = randomMonster();
+        } else {
+            enemyBase = randomFruit();
+        }
+        // قدرت حریف با نوسان تصادفی
+        let enemyPower = enemyBase.base + Math.floor(Math.random() * 12) - 4;
+        if (enemyPower < 5) enemyPower = 5;
+
+        state.battleLock = true;
+        setLog(`⚔️ ${playerCard.name} (قدرت ${playerCard.power}) vs ${enemyBase.name} (قدرت ${enemyPower}) ...`);
+
+        setTimeout(() => {
+            let resultMsg = '';
+            if (playerCard.power > enemyPower) {
+                const reward = 25 + Math.floor(Math.random() * 15);
+                state.coins += reward;
+                state.wins += 1;
+                resultMsg = `🎉 پیروزی! ${playerCard.name} قوی‌تر بود. +${reward} سکه`;
+                // شانس دریافت نکتار
+                if (Math.random() < 0.25) {
+                    state.nectar += 10;
+                    resultMsg += ' ⭐ +10 نکتار';
+                }
+            } else if (playerCard.power < enemyPower) {
+                const penalty = 12 + Math.floor(Math.random() * 8);
+                state.coins = Math.max(0, state.coins - penalty);
+                resultMsg = `💀 شکست! ${enemyBase.name} قوی‌تر بود. -${penalty} سکه`;
+            } else {
+                resultMsg = `🤝 مساوی! هیچکس برنده نشد.`;
+            }
+            setLog(`⚔️ ${playerCard.name} (${playerCard.power}) vs ${enemyBase.name} (${enemyPower})<br>➡️ ${resultMsg}`);
+            state.battleLock = false;
+            // آنسِلکت کارت بعد از نبرد
+            state.selectedIndex = null;
+            updateResources();
+            renderCards();
+            saveGame();
+        }, 900);
+    }
+
+    // ---------- ریست کامل بازی ----------
+    function resetGame() {
+        if (state.battleLock) return;
+        if (!confirm('⚠️ تمام پیشرفت شما ریست خواهد شد! ادامه می‌دهی؟')) return;
+        localStorage.removeItem('craftplay_save');
+        state.cards = generateStartingHand();
+        state.coins = 100;
+        state.nectar = 50;
+        state.wins = 0;
+        state.selectedIndex = null;
+        state.battleLock = false;
+        setLog('🔄 بازی کاملاً ریست شد! کارت‌های جدید ساخته شدند.');
+        renderCards();
+        saveGame();
+    }
+
+    // ---------- مقداردهی اولیه ----------
+    function initGame() {
+        const loaded = loadGame();
+        if (!loaded || state.cards.length === 0) {
+            state.cards = generateStartingHand();
+            state.coins = 100;
+            state.nectar = 50;
+            state.wins = 0;
+        }
+        state.selectedIndex = null;
+        state.battleLock = false;
+        renderCards();
+        setLog('🎮 خوش آمدی به Craft Play! یک کارت انتخاب کن و نبرد را شروع کن.');
+        saveGame();
+    }
+
+    // ---------- اتصال دکمه‌ها ----------
+    document.getElementById('battleBtn').addEventListener('click', battle);
+    document.getElementById('upgradeBtn').addEventListener('click', upgradeCard);
+    document.getElementById('evolveBtn').addEventListener('click', evolveCards);
+    document.getElementById('resetBtn').addEventListener('click', resetGame);
+
+    // ---------- استارت ----------
+    initGame();
+</script>
+</body>
+</html>
